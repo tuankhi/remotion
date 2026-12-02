@@ -4,17 +4,25 @@ import {slide} from '@remotion/transitions/slide';
 import React from 'react';
 import {
 	AbsoluteFill,
+	Audio,
 	Easing,
+	Sequence,
+	staticFile,
 	interpolate,
 	spring,
 	useCurrentFrame,
 	useVideoConfig,
 } from 'remotion';
 
-const SLIDE = 120;
-const CTA = 105;
+// Each slide is long enough for its voiceover (vo1-vo6) plus a pause
+const DURATIONS = [120, 142, 192, 247, 135, 105];
 const TRANSITION = 15;
-export const phoTrangTinhDuration = SLIDE * 5 + CTA - TRANSITION * 5;
+const VOICE_DELAY = 12;
+export const phoTrangTinhDuration =
+	DURATIONS.reduce((a, b) => a + b, 0) - TRANSITION * (DURATIONS.length - 1);
+const starts = DURATIONS.map(
+	(_, i) => DURATIONS.slice(0, i).reduce((a, b) => a + b, 0) - TRANSITION * i,
+);
 
 const CREAM = '#F6EEDC';
 const IVORY = '#EFE3C6';
@@ -614,7 +622,6 @@ const Cta: React.FC = () => {
 
 const Progress: React.FC = () => {
 	const frame = useCurrentFrame();
-	const step = SLIDE - TRANSITION;
 	return (
 		<AbsoluteFill
 			style={{
@@ -641,7 +648,7 @@ const Progress: React.FC = () => {
 							background: BROWN,
 							width: `${interpolate(
 								frame,
-								[i * step, (i + 1) * step],
+								[starts[i] + TRANSITION, starts[i + 1] + TRANSITION],
 								[0, 100],
 								{
 									extrapolateLeft: 'clamp',
@@ -663,7 +670,7 @@ export const PhoTrangTinh: React.FC = () => {
 			<TransitionSeries>
 				{slides.map((S, i) => (
 					<React.Fragment key={S.name}>
-						<TransitionSeries.Sequence durationInFrames={SLIDE}>
+						<TransitionSeries.Sequence durationInFrames={DURATIONS[i]}>
 							<S />
 						</TransitionSeries.Sequence>
 						<TransitionSeries.Transition
@@ -672,11 +679,31 @@ export const PhoTrangTinh: React.FC = () => {
 						/>
 					</React.Fragment>
 				))}
-				<TransitionSeries.Sequence durationInFrames={CTA}>
+				<TransitionSeries.Sequence durationInFrames={DURATIONS[5]}>
 					<Cta />
 				</TransitionSeries.Sequence>
 			</TransitionSeries>
 			<Progress />
+			<Audio
+				src={staticFile('pho-trang-tinh/music.mp3')}
+				volume={(f) =>
+					interpolate(
+						f,
+						[0, 15, phoTrangTinhDuration - 30, phoTrangTinhDuration],
+						[0, 0.14, 0.14, 0],
+						{extrapolateRight: 'clamp'},
+					)
+				}
+			/>
+			{starts.map((start, i) => (
+				<Sequence
+					key={start}
+					from={start + (i === 0 ? 0 : TRANSITION) + VOICE_DELAY}
+					layout="none"
+				>
+					<Audio src={staticFile(`pho-trang-tinh/vo${i + 1}.mp3`)} />
+				</Sequence>
+			))}
 		</AbsoluteFill>
 	);
 };
