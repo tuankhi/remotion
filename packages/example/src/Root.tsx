@@ -140,6 +140,7 @@ import {OffthreadVideoToCanvas} from './OffthreadVideoToCanvas';
 import {OrbScene} from './Orb';
 import {ShapesMorph} from './Paths/ShapesMorph';
 import {SlicePath} from './Paths/SlicePath';
+import {PhoTrangTinh, phoTrangTinhDuration} from './PhoTrangTinh';
 import {PortfolioCompositions} from './Portfolio/Root';
 import {PosterizationComparison} from './Posterization';
 import {
@@ -508,6 +509,14 @@ export const Index: React.FC = () => {
 				fps={30}
 				width={COMMITTED_HOLDS_WIDTH}
 				height={COMMITTED_HOLDS_HEIGHT}
+			/>
+			<Composition
+				id="pho-trang-tinh"
+				component={PhoTrangTinh}
+				durationInFrames={phoTrangTinhDuration}
+				fps={30}
+				width={1080}
+				height={1920}
 			/>
 			<Folder name="WhatsNew">
 				<WhatsNewRoot />
